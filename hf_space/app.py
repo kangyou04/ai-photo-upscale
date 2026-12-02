@@ -3,6 +3,7 @@
 # ruff: noqa: RUF001
 from __future__ import annotations
 
+import base64
 import json
 import math
 import os
@@ -36,42 +37,39 @@ MODEL_ID = "kandinskylab/Kandinsky-ImageSR-2.0"
 DEFAULT_MODEL_REVISION = "44f95143faaac940723baba66e82ad01e8f0cba7"
 MAX_OUTPUT_SIDE = 8192
 DEMO_DIR = Path(__file__).resolve().parent
-ASSETS_DIR = DEMO_DIR / "assets"
-LOGO_FILE = "Kandinsky_SR_2.0_LOGO_V2_small_second_line_white.png"
-HEADER_LINKS = {
-    "🤗 Model: Kandinsky-ImageSR-2.0": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0",
-    "⭐ GitHub: kandinsky-image-sr": "https://github.com/kandinskylab/kandinsky-image-sr",
-    "🧩 ComfyUI": "https://registry.comfy.org/nodes/kandinsky-imagesr",
-    "INT8 ConvRot": "https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0-INT8-ConvRot",
-    "🎬 Video Super-Resolution": "https://huggingface.co/spaces/kandinskylab/Kandinsky-6.0-VSR-Demo",
-    "🌐 KandinskyLab": "https://kandinskylab.ai/",
-}
 
 
 def header_html() -> str:
-    pills = "".join(f'<a class="pill" href="{url}" target="_blank">{name}</a>' for name, url in HEADER_LINKS.items())
+    # Apollo 8 Earthrise photograph, NASA / Bill Anders (AS08-14-2383).
+    photo = (DEMO_DIR / "assets" / "earthrise.webp").read_bytes()
+    image = base64.b64encode(photo).decode("ascii")
     return f"""
 <div id="hero">
-  <img src="/gradio_api/file={ASSETS_DIR / LOGO_FILE}" alt="Kandinsky Super Resolution 2.0">
-  <h1>Image Super-Resolution</h1>
-  <p>One-step diffusion super-resolution: the image is split into overlapping 1024-pixel tiles, each
-  tile is restored by a single transformer pass, and the tiles are blended back with Hanning windows.
-  Upload an image and choose ×1 to restore it at the original resolution, or ×2/×4 to upscale it.</p>
-  <div class="pills">{pills}</div>
+  <img class="earthrise" alt="" src="data:image/webp;base64,{image}">
+  <div class="hero-copy">
+  <h1>AI 사진 업스케일</h1>
+  <p>Enhance your photo at its original size or enlarge it by 2× or 4× with AI.</p>
+  </div>
+  <label class="language-picker"><span>Language</span>
+    <select id="imagesr-language" translate="no">
+      <option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option>
+      <option value="ja" lang="ja">日本語</option><option value="zh" lang="zh">简体中文</option>
+    </select>
+  </label>
 </div>"""
 
 
 def theme() -> gr.themes.Base:
     return gr.themes.Soft(
-        primary_hue="emerald",
-        secondary_hue="cyan",
+        primary_hue="teal",
+        secondary_hue="slate",
         neutral_hue="slate",
-        font=(gr.themes.GoogleFont("Inter"), "ui-sans-serif", "system-ui", "sans-serif"),
+        font=(gr.themes.GoogleFont("Instrument Sans"), "ui-sans-serif", "system-ui", "sans-serif"),
     )
 
 
 def default_device() -> str:
-    if torch.cuda.is_available():
+    if os.getenv("ACCELERATOR") == "zero" or torch.cuda.is_available():
         return "cuda"
     if torch.backends.mps.is_available():
         return "mps"
@@ -171,11 +169,11 @@ def build_demo(pipeline: KandinskyImageSRPipeline) -> gr.Blocks:
             raise
         return (bicubic_path, result_path), summary
 
-    with gr.Blocks(title="Kandinsky Super Resolution 2.0", fill_width=True, delete_cache=(3600, 3600)) as demo:
-        gr.HTML(header_html())
-        with gr.Row(equal_height=False):
+    with gr.Blocks(title="AI 사진 업스케일 | 사진 화질 높이기 · 이미지 업스케일링", fill_width=True, delete_cache=(3600, 3600)) as demo:
+        gr.HTML(header_html(), js_on_load=(DEMO_DIR / "language.js").read_text(encoding="utf-8"))
+        with gr.Row(equal_height=False, elem_id="workbench"):
             with gr.Column(scale=5, elem_classes="card"):
-                source = gr.Image(label="Input image", type="pil", image_mode=None, sources=["upload", "clipboard"])
+                source = gr.Image(elem_id="source-photo", label="Input image", type="pil", image_mode=None, sources=["upload", "clipboard"])
                 scale = gr.Radio(
                     [("×1 (Enhance)" if factor == 1 else f"×{factor}", factor) for factor in factors],
                     value=4 if 4 in factors else factors[-1],
@@ -185,12 +183,21 @@ def build_demo(pipeline: KandinskyImageSRPipeline) -> gr.Blocks:
                     0, 8, value=4, step=1, label="Creativity", info="0 · Faithful   4 · Default   8 · Creative"
                 )
                 warning = gr.Markdown()
-                enhance_btn = gr.Button("✨ Upscale", variant="primary", elem_id="run-btn")
-            with gr.Column(scale=7, elem_classes="card"):
-                with gr.Row():
+                enhance_btn = gr.Button("Upscale", variant="primary", elem_id="run-btn")
+            with gr.Column(scale=7, elem_classes="card", elem_id="result-panel"):
+                with gr.Column(elem_id="result-stage"):
+                    slider = gr.ImageSlider(
+                        elem_id="result-photo", height=390, label="Compare / Result",
+                        interactive=False, format="png",
+                    )
+                    gr.HTML(
+                        '<div id="upscale-status" role="status" aria-live="polite">'
+                        '<span class="scan-icon" aria-hidden="true"></span><span>Upscaling your photo…</span></div>',
+                        elem_id="result-progress",
+                    )
+                with gr.Row(elem_id="result-meta"):
                     summary = gr.Markdown()
-                    inspect_btn = gr.Button("Inspect details", variant="primary", size="sm", scale=0, visible=False)
-                slider = gr.ImageSlider(label="Reference (left) / ImageSR (right)", interactive=False, format="png")
+                    inspect_btn = gr.Button("Inspect details", variant="secondary", size="sm", scale=0, visible=False, elem_id="inspect-result")
         gr.HTML(
             html_template=(DEMO_DIR / "detail.html").read_text(encoding="utf-8"),
             css_template=(DEMO_DIR / "detail.css").read_text(encoding="utf-8"),
@@ -205,10 +212,13 @@ def build_demo(pipeline: KandinskyImageSRPipeline) -> gr.Blocks:
             warning,
             queue=False,
             api_visibility="private",
+            show_progress="hidden",
         )
-        enhance_btn.click(
-            enhance, [source, scale, creativity], [slider, summary], api_name="enhance", concurrency_id="imagesr"
-        ).success(lambda: gr.update(visible=True), outputs=inspect_btn, queue=False, api_visibility="private")
+        run = enhance_btn.click(
+            enhance, [source, scale, creativity], [slider, summary], api_name="enhance", concurrency_id="imagesr",
+            show_progress="hidden",
+        )
+        run.success(lambda: gr.update(visible=True), outputs=inspect_btn, queue=False, api_visibility="private")
         inspect_btn.click(
             js="() => { document.querySelector('#imagesr-details details')?.showDetails?.(); return []; }",
             queue=False,
@@ -228,5 +238,5 @@ if __name__ == "__main__":
         os.getenv("ISR_DEVICE") or default_device()
     )
     build_demo(pipeline).launch(
-        theme=theme(), css=(DEMO_DIR / "theme.css").read_text(encoding="utf-8"), allowed_paths=[str(ASSETS_DIR)]
+        theme=theme(), css=(DEMO_DIR / "theme.css").read_text(encoding="utf-8")
     )

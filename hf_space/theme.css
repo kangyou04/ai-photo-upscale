@@ -1,20 +1,200 @@
-.gradio-container { width: 100% !important; max-width: 1320px !important; margin: 0 auto !important;
-  padding-top: 18px !important; }
-#hero { padding: 28px 32px 22px; border-radius: 20px; margin-bottom: 8px; color: #fff;
-  background: radial-gradient(1100px 420px at 8% -30%, rgba(16,185,129,.55), transparent 60%),
-              radial-gradient(900px 420px at 95% 130%, rgba(34,211,238,.45), transparent 60%),
-              linear-gradient(135deg, #0b1220 0%, #0f2a2e 100%); }
-#hero img { height: 56px; width: auto; margin-bottom: 16px; }
-#hero h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; font-weight: 700; letter-spacing: -.01em;
-  color: #fff !important; }
-#hero p { margin: 0; font-size: 15px; color: rgba(255,255,255,.80); max-width: 780px; }
-.pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
-  font-size: 12.5px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18);
-  color: #fff !important; text-decoration: none !important; }
-.pill:hover { background: rgba(52,211,153,.25); border-color: rgba(52,211,153,.6); }
-.card { border-radius: 18px !important; padding: 6px 6px 2px !important; }
-#run-btn { font-size: 16px; font-weight: 700; height: 52px; border-radius: 14px; border: none;
-  background: linear-gradient(90deg, #059669, #0891b2); color: #fff; }
-#run-btn:hover { filter: brightness(1.08); }
+/* Hallmark · genre: modern-minimal · shape: app screen · redesign: restyle · built: Gradio */
+/* Hallmark · critique: decorative labels competed with the photo and every control competed with the primary action. */
+:root {
+  --studio-paper: #0e1418;
+  --studio-panel: #151e24;
+  --studio-canvas: #10181d;
+  --studio-line: #303c43;
+  --studio-text: #e9f0f2;
+  --studio-muted: #a9b9c0;
+  --studio-accent: #a1e7d4;
+  --studio-accent-hover: #bcf4e5;
+  --studio-accent-ink: #10342c;
+  --studio-accent-soft: #203d37;
+  --studio-hero: #0b1218;
+  --studio-hero-fade: #0b1218e8;
+  --studio-veil: #0b152070;
+  --studio-disabled: #7d8e98;
+  --studio-transparent: transparent;
+  --studio-mask-ink: black;
+  --studio-radius: 18px;
+  --studio-tool-size: 40px;
+  --studio-caption-size: 32px;
+}
+html, body { overflow-x: clip; }
+body, .gradio-container { background: var(--studio-paper) !important; }
+.gradio-container { width: 100% !important; max-width: 1180px !important; margin: 0 auto !important;
+  padding: clamp(12px, 2.5vw, 32px) clamp(12px, 3vw, 40px) !important; box-sizing: border-box; }
+#hero { position: relative; isolation: isolate; overflow: hidden; min-height: 162px; box-sizing: border-box;
+  display: flex; align-items: flex-end; padding: clamp(24px, 3vw, 36px); border-radius: var(--studio-radius);
+  margin-bottom: 12px; background: var(--studio-hero); color: var(--studio-text); }
+.earthrise { position: absolute; z-index: -2; right: 0; top: 0; width: 56%; height: 100%; object-fit: cover;
+  object-position: center 64%; pointer-events: none; }
+#hero::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, var(--studio-hero) 5%, var(--studio-hero) 33%, var(--studio-transparent) 84%); }
+.hero-copy { max-width: 65%; }
+#hero h1 { font-size: clamp(2rem, 3vw, 2.8rem); letter-spacing: -.055em; line-height: 1.13;
+  font-weight: 750; text-wrap: balance; color: var(--studio-text) !important; margin: 0 0 12px; overflow-wrap: break-word; }
+#hero p { max-width: 38em; line-height: 1.6; font-size: clamp(.9rem, 1.4vw, 1rem); margin: 0; color: var(--studio-muted); }
+.language-picker { position: absolute; right: 18px; top: 16px; display: flex; align-items: center; gap: 8px;
+  color: var(--studio-text); background: var(--studio-hero-fade); border: 1px solid var(--studio-line); border-radius: 8px; padding: 4px 8px; }
+.language-picker select { color: var(--studio-text); background: var(--studio-hero); border: 0; padding: 4px; }
+#workbench { gap: 16px; align-items: stretch; }
+#workbench > .card { border: 1px solid var(--studio-line); padding: clamp(12px, 1.5vw, 20px);
+  border-radius: var(--studio-radius); background: var(--studio-panel); color: var(--studio-text); min-width: 0; }
+#workbench {
+  --block-background-fill: var(--studio-panel);
+  --block-label-background-fill: var(--studio-transparent);
+  --block-label-border-color: var(--studio-transparent);
+  --block-label-text-color: var(--studio-muted);
+  --block-label-shadow: none;
+  --border-color-primary: var(--studio-line);
+  --body-text-color: var(--studio-text);
+  --background-fill-primary: var(--studio-canvas);
+  --background-fill-secondary: var(--studio-panel);
+  --button-secondary-background-fill: var(--studio-accent-soft);
+  color: var(--studio-text);
+}
+/* Gradio sizes the media block without its floating label. Reserve its space in flow. */
+:is(#source-photo, #result-photo) {
+  overflow: visible !important;
+  margin-bottom: var(--studio-caption-size);
+}
+:is(#source-photo, #result-photo) > label.float {
+  position: static; display: flex; align-items: center;
+  box-sizing: border-box; height: var(--studio-caption-size); padding: 0 0 8px;
+}
+:is(#source-photo, #result-photo) > label.float svg { display: none; }
+:is(#source-photo, #result-photo) .image-container {
+  background: var(--studio-canvas); border-radius: 12px;
+}
+#workbench .form { background: var(--studio-panel); }
+#workbench [data-testid="block-info"] {
+  background: var(--studio-transparent); color: var(--studio-muted); padding-inline: 0;
+}
+#workbench input[type=range] { accent-color: var(--studio-accent); }
+#result-photo .top-panel > button:not(:last-child):not(:has(.feather-maximize, .feather-minimize))::after { display: none; }
+:is(#source-photo, #result-photo) .top-panel button:disabled { color: var(--studio-disabled); background: var(--studio-canvas); cursor: not-allowed; }
+#source-photo button[aria-dropeffect="copy"] { background: var(--studio-canvas); border: 1.5px dashed var(--studio-line);
+  border-radius: 12px; }
+#source-photo button[aria-dropeffect="copy"]:hover { border-color: var(--studio-accent); }
+#result-photo { flex-grow: 1; border-radius: 12px; background: var(--studio-transparent); }
+/* Uiverse Arrow Flow Button by Li-Deheng, adapted for a native Gradio button. */
+#run-btn {
+  min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  border: 1px solid var(--studio-accent); border-radius: 12px; font-size: 16px; font-weight: 700;
+  color: var(--studio-accent-ink); background: var(--studio-accent); box-shadow: none;
+}
+#run-btn::after {
+  content: ""; width: 30px; height: 14px; background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 14'%3E%3Cpath d='m2 2 5 5-5 5m8-10 5 5-5 5m8-10 5 5-5 5' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  clip-path: inset(0 71% 0 0); transition: clip-path .22s ease, transform .22s ease;
+}
+#run-btn:is(:hover, :focus-visible) { background: var(--studio-accent-hover); }
+#run-btn:is(:hover, :focus-visible)::after { clip-path: inset(0); transform: translateX(3px); }
+#run-btn:active { transform: translateY(1px); }
+#result-stage { position: relative; flex: 1; min-width: 0; gap: 0; }
+#result-progress { position: absolute; inset: var(--studio-caption-size) 0 0; z-index: 8; display: none; place-items: center;
+  pointer-events: none; margin: 0; padding: 0; border: 0; border-radius: 12px; background: var(--studio-veil); }
+#result-stage:has(#result-photo .image-container > .top-panel) #result-progress {
+  bottom: calc(var(--studio-tool-size) + 18px);
+}
+#result-stage:has(#result-photo .progress-text):not(:has(#result-photo .clear-status)) #result-progress { display: grid; }
+#upscale-status { display: flex; align-items: center; justify-content: center; gap: 8px; width: max-content;
+  margin: auto; padding: 12px 20px; color: var(--studio-text); background: var(--studio-panel); border: 1px solid var(--studio-line);
+  border-radius: 16px; }
+#result-meta { align-items: center; gap: 8px 12px; }
+#result-meta:has(#inspect-result.hide) { display: none; }
+#inspect-result { width: auto; min-width: max-content; padding-inline: 12px; }
+#result-photo .image-container { display: flex; flex-direction: column; }
+#result-photo.fullscreen .slider-wrap,
+#source-photo.fullscreen .upload-container {
+  max-height: calc(100dvh - 156px);
+}
+:is(#source-photo, #result-photo) .image-container > .icon-button-wrapper.top-panel {
+  position: static; order: 1; align-self: flex-end;
+  width: fit-content; box-sizing: border-box; margin: 8px 0 0;
+  display: flex; align-items: center; gap: 4px; padding: 4px;
+  border: 1px solid var(--studio-line); border-radius: 12px;
+  background: var(--studio-canvas); color: var(--studio-text);
+}
+:is(#source-photo, #result-photo) .top-panel .icon-button {
+  position: relative; display: grid; place-items: center;
+  width: var(--studio-tool-size); min-width: var(--studio-tool-size); height: var(--studio-tool-size);
+  margin: 0; padding: 0; border: 0; border-radius: 8px;
+  color: var(--studio-text); background: var(--studio-transparent); box-shadow: none;
+}
+:is(#source-photo, #result-photo) .top-panel .icon-button:hover:not(:disabled) {
+  background: var(--studio-accent-soft);
+}
+:is(#source-photo, #result-photo) .top-panel .icon-button > div {
+  width: 18px; height: 18px; margin: 0;
+}
+#result-photo .top-panel .download-link { display: flex; }
+#result-photo .top-panel .download-link .icon-button { color: var(--studio-accent); background: var(--studio-accent-soft); }
+#result-photo .top-panel .download-link .icon-button:hover:not(:disabled) { color: var(--studio-accent-ink); background: var(--studio-accent-hover); }
+:is(#source-photo, #result-photo) .top-panel .icon-button :is(.feather-maximize, .feather-minimize),
+#result-photo .download-link .icon-button svg { visibility: hidden; }
+:is(#source-photo, #result-photo) .top-panel .icon-button:has(.feather-maximize, .feather-minimize)::after,
+#result-photo .download-link .icon-button::after {
+  position: absolute; inset: 0; margin: auto; content: ""; width: 18px; height: 18px;
+  background: currentColor; mask: var(--tool-glyph) center / contain no-repeat; pointer-events: none;
+}
+.icon-button:has(.feather-maximize) { --tool-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.icon-button:has(.feather-minimize) { --tool-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#result-photo .download-link { --tool-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3v12m-4-4 4 4 4-4M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+/* Uiverse rotating-square loader by Ankesh2002, resized for inline status. */
+.scan-icon { display: inline-block; position: relative; width: 27px; height: 27px; flex: none; }
+.scan-icon::before, .scan-icon::after {
+  content: ""; position: absolute; left: 50%; top: 47%; width: 8px; height: 8px;
+  background: var(--studio-accent); border-radius: 1px; animation: pixel-turn 1.15s ease-in-out infinite;
+}
+.scan-icon::after { width: 5px; height: 5px; margin-left: 4px; animation-delay: -.28s; }
+@keyframes pixel-turn {
+  0% { transform: translate(-50%, -90%) rotate(0deg); }
+  45%, 55% { transform: translate(-50%, 65%) rotate(180deg) scale(1.8, .65); }
+  100% { transform: translate(-50%, -90%) rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-icon::before, .scan-icon::after { animation: none; }
+  #run-btn::after { transition: none; }
+}
+.gradio-container :focus-visible { outline: 2px solid var(--studio-accent); outline-offset: 2px; }
 footer { display: none !important; }
+@media (max-width: 760px) {
+  #workbench { flex-direction: column; }
+  #workbench > .card { width: 100%; }
+  #hero { padding: 72px 20px 24px; min-height: 180px; }
+  .hero-copy { max-width: 100%; }
+  #hero h1 { font-size: clamp(1.5rem, 7vw, 2rem); word-break: keep-all; }
+  .language-picker { top: 12px; right: 12px; }
+  #hero::before { background: linear-gradient(90deg,var(--studio-hero) 5%,var(--studio-hero-fade) 55%,var(--studio-transparent)); }
+  #result-photo .slider-wrap { max-height: 340px; }
+  #workbench { --studio-tool-size: 40px; }
+}
+#workbench [data-testid="status-tracker"].hidden { display: none !important; }
+.earthrise { mask-image: linear-gradient(90deg, var(--studio-transparent), var(--studio-mask-ink) 28%); }
+
+/*! Uiverse adaptations, MIT License
+ * https://uiverse.io/Li-Deheng/shy-moth-10
+ * Copyright - 2026 Li-Deheng (李德恒)
+ * https://uiverse.io/Ankesh2002/lucky-cobra-80
+ * Copyright - 2026 Ankesh2002
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/

@@ -1,20 +1,20 @@
 ---
-title: Kandinsky ImageSR 2.0
+title: AI 사진 업스케일
 emoji: 🔍
 colorFrom: green
 colorTo: blue
 sdk: gradio
 sdk_version: 6.27.0
-python_version: '3.12'
+python_version: '3.12.12'
 app_file: app.py
-suggested_hardware: zero-a10g
-short_description: One-step image enhancement and super-resolution
+startup_duration_timeout: 30m
+short_description: AI 사진 보정 및 2배·4배 이미지 업스케일링
 license: mit
 models:
   - kandinskylab/Kandinsky-ImageSR-2.0
 ---
 
-# Kandinsky ImageSR 2.0
+# AI 사진 업스케일
 
 Choose ×1 (Enhance) to keep the input resolution, or upscale by ×2 or ×4.
 The left preview shows the input for ×1 and bicubic interpolation for ×2 and ×4.
@@ -22,7 +22,7 @@ Creativity ranges from 0 to 8, with level 4 as the default at every scale.
 The ×1 default timestep is 0.05. The demo caps the output at 8192 pixels
 on the longest side and warns before resizing oversized inputs.
 
-Click **Inspect details** above the result. Drag the shared crop on
+Click **Inspect details** below the result. Drag the shared crop on
 either preview to compare the same image region side by side. Adjust the crop
 size or select **1:1** for a pixel-scale view.
 
@@ -61,6 +61,13 @@ In the same compiled BF16 configuration, a paired 2K → 8K ×4 run took
 
 ## Deploy
 
-Deploy this directory at the Space repo root alongside `LICENSE` and the
-`kandinsky_image_sr/` package from `src/kandinsky_image_sr/` in the inference
-repository. The Space does not need credentials at runtime.
+From the source repository, run `python scripts/package-space.py <new-directory>`.
+Upload the contents of that directory to the root of a Gradio Space with ZeroGPU
+hardware. At startup, the app downloads the pinned model revision from the Hub.
+
+The pipeline and app source are covered by the included MIT license. The
+bundled VAE in the [model release](https://huggingface.co/kandinskylab/Kandinsky-ImageSR-2.0#license)
+originates from [FLUX.1-schnell](https://huggingface.co/black-forest-labs/FLUX.1-schnell)
+under Apache 2.0. Model weights are fetched at runtime.
+The Earthrise photograph is credited to NASA / Bill Anders, Apollo 8
+([AS08-14-2383](https://images.nasa.gov/details/as08-14-2383)).
